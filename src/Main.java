@@ -2,57 +2,137 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
+
     static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
     public static void main(String[] args) throws IOException {
-        int t = Integer.parseInt(br.readLine());
-//        int t = 1;
+//        int t = Integer.parseInt(br.readLine());
+        int t = 1;
         while (t-- > 0) {
             solve();
         }
     }
 
     private static void solve() throws IOException {
-        String[] nmv = br.readLine().split(" ");
-        int n = Integer.parseInt(nmv[0]), m = Integer.parseInt(nmv[1]), v = Integer.parseInt(nmv[2]);
-        String[] input = br.readLine().split(" ");
-        long[] a = new long[n + 1];
-        long[] f = new long[n + 1];
+        int n = nextInt(), m = nextInt(), p = nextInt();
 
-        for (int i = 1; i <= n; i++) {
-            a[i] = Long.parseLong(input[i - 1]);
-            f[i] = f[i - 1] + a[i];
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
         }
 
-        int[] q = new int[m + 10];
-        int[] h = new int[m + 10];
-        q[0] = 0;
-        int j = 0;
+        HashMap<Integer, Integer> idMap = new HashMap<>();
+        int[] need = new int[m];
+        int kinds = 0;
 
-        for (int i = 1; i <= m; i++) {
-            while (j <= n && f[j] - f[q[i - 1]] < v) {
-                j++;
+        for (int i = 0; i < m; i++) {
+            int x = nextInt();
+
+            if (!idMap.containsKey(x)) {
+                idMap.put(x, kinds++);
             }
-            q[i] = j;
+
+            need[idMap.get(x)]++;
         }
 
-        h[0] = n;
-        j = n;
+        need = Arrays.copyOf(need, kinds);
 
-        for (int i = 1; i <= m; i++) {
-            while (j >= 0 && f[h[i - 1]] - f[j] < v) {
-                j--;
+        long count = (long) n - (long) (m - 1) * p;
+        int groups = (int) Math.min((long) p, Math.max(0L, count));
+
+        ArrayList<Integer> ans = new ArrayList<>();
+
+        for (int start = 0; start < groups; start++) {
+            int[] diff = need.clone();
+            int missing = m;
+
+            int left = start;
+            int right = start + (m - 1) * p;
+
+            for (int i = 0; i < m; i++) {
+                int x = a[start + i * p];
+                Integer id = idMap.get(x);
+
+                if (id != null) {
+                    if (diff[id] > 0) {
+                        missing--;
+                    }
+                    diff[id]--;
+                }
             }
-            h[i] = j;
-        }
 
-        long ans = -1;
-        for (int i = 0; i <= m; i++) {
-            if (q[i] <= h[m - i]) {
-                ans = Math.max(ans, f[h[m - i]] - f[q[i]]);
+            while (right < n) {
+                if (missing == 0) {
+                    ans.add(left + 1);
+                }
+
+                int removed = a[left];
+                left += p;
+                right += p;
+
+                if (right >= n) {
+                    break;
+                }
+
+                Integer id = idMap.get(removed);
+                if (id != null) {
+                    if (diff[id] >= 0) {
+                        missing++;
+                    }
+                    diff[id]++;
+                }
+
+                int added = a[right];
+                id = idMap.get(added);
+
+                if (id != null) {
+                    if (diff[id] > 0) {
+                        missing--;
+                    }
+                    diff[id]--;
+                }
             }
         }
 
-        System.out.println(ans);
+        Collections.sort(ans);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(ans.size()).append("\n");
+
+        for (int x : ans) {
+            sb.append(x).append(" ");
+        }
+
+        System.out.println(sb);
+    }
+
+    private static int nextInt() throws IOException {
+        int c;
+
+        do {
+            c = br.read();
+        } while (c <= ' ');
+
+        int num = 0;
+        while (c > ' ') {
+            num = num * 10 + c - '0';
+            c = br.read();
+        }
+
+        return num;
+    }
+
+
+    class Solution {
+        public int[] twoSum(int[] nums, int target) {
+            Map<Integer, Integer> map = new HashMap<>();
+            for (int i = 0; i < nums.length; i++) {
+                if (map.containsKey(target - nums[i])) {
+                    return new int[]{map.get(target - nums[i]), i};
+                }
+                map.put(nums[i], i);
+            }
+            return new int[]{-1, -1};
+        }
     }
 }

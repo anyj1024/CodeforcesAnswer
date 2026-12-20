@@ -5,19 +5,20 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 public class C {
+    static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
     public static void main(String[] args) throws IOException {
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int v = Integer.parseInt(br.readLine());
-        while (v-- != 0) {
-            String[] s = br.readLine().split(" ");
-            int n = Integer.parseInt(s[0]), k = Integer.parseInt(s[1]);
-
-            getAns(n, k);
+        int t = Integer.parseInt(br.readLine());
+//        int t = 1;
+        while (t-- > 0) {
+            solve();
         }
     }
 
-    private static void getAns(int n, int k) {
+    public static void solve() throws IOException {
+        String[] s = br.readLine().split(" ");
+        int n = Integer.parseInt(s[0]), k = Integer.parseInt(s[1]);
+
         System.out.println((k - 1) / (n - 1) + k);
     }
 }
